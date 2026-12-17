@@ -42,13 +42,18 @@ class SupabaseAuthentication(BaseAuthentication):
                 },
                 timeout=10,
             )
+
         except requests.RequestException:
             raise AuthenticationFailed("Could not contact Supabase.")
 
         if response.status_code != 200:
+            print("SUPABASE AUTH STATUS:", response.status_code)
+            print("SUPABASE AUTH RESPONSE:", response.text[:500])
+
             raise AuthenticationFailed("Invalid or expired login token.")
 
         user_data = response.json()
+
         user_id = user_data.get("id")
         email = user_data.get("email", "")
 
@@ -65,7 +70,9 @@ class SupabaseAuthentication(BaseAuthentication):
                     """,
                     [user_id],
                 )
+
                 profile = cursor.fetchone()
+
         except Exception:
             raise AuthenticationFailed("Could not retrieve the user profile.")
 
@@ -74,7 +81,12 @@ class SupabaseAuthentication(BaseAuthentication):
 
         full_name, role = profile
 
-        user = SupabaseUser(user_id, email, full_name, role)
+        user = SupabaseUser(
+            user_id,
+            email,
+            full_name,
+            role
+        )
 
         return (user, token)
 
