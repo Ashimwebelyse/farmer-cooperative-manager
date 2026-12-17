@@ -49,7 +49,7 @@ export default function MemberDashboard() {
                 const token = data.session.access_token;
 
                 const profileResponse = await fetch(
-                    "http://127.0.0.1:8000/api/me/",
+                    "https://farmer-cooperative-manager.onrender.com/api/analytics/monthly/",
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
@@ -75,7 +75,7 @@ export default function MemberDashboard() {
                 }
 
                 const response = await fetch(
-                    "http://127.0.0.1:8000/api/member/statement/",
+                    "https://farmer-cooperative-manager.onrender.com/api/analytics/monthly/",
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,

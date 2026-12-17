@@ -32,7 +32,7 @@ export default function DashboardPage() {
                 }
 
                 const response = await fetch(
-                    "http://127.0.0.1:8000/api/me/",
+                    "https://farmer-cooperative-manager.onrender.com/api/analytics/monthly/",
                     {
                         headers: {
                             Authorization: `Bearer ${session.access_token}`,

@@ -40,9 +40,9 @@ export default function TreasurerDashboard() {
             const token = data.session.access_token;
 
             try {
-                // Verify Treasurer identity and role
+                // Verify the Treasurer's identity and role
                 const response = await fetch(
-                    "http://127.0.0.1:8000/api/me/",
+                    "https://farmer-cooperative-manager.onrender.com/api/analytics/monthly/",
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
@@ -73,7 +73,7 @@ export default function TreasurerDashboard() {
                 // Load monthly contribution analytics
                 try {
                     const analyticsResponse = await fetch(
-                        "http://127.0.0.1:8000/api/analytics/monthly/",
+                        "https://farmer-cooperative-manager.onrender.com/api/analytics/monthly/",
                         {
                             headers: {
                                 Authorization: `Bearer ${token}`,
@@ -153,18 +153,16 @@ export default function TreasurerDashboard() {
             </header>
 
             <main className="mx-auto max-w-6xl px-6 py-10">
-
-                {/* Welcome Section */}
-                <section className="mb-8 rounded-xl bg-white p-8 shadow">
-                    <h2 className="text-3xl font-bold text-green-900 sm:text-4xl">
+                <section className="mb-8 rounded-xl bg-white p-6 shadow">
+                    <h2 className="text-xl font-bold text-slate-800">
                         Welcome, {profile?.full_name || "Treasurer"}
                     </h2>
 
-                    <p className="mt-3 text-lg text-slate-600 sm:text-xl">
+                    <p className="mt-2 text-slate-600">
                         {profile?.email}
                     </p>
 
-                    <p className="mt-3 text-base font-semibold text-green-700 sm:text-lg">
+                    <p className="mt-1 text-sm font-semibold text-green-700">
                         Account role: Treasurer
                     </p>
                 </section>
@@ -174,8 +172,6 @@ export default function TreasurerDashboard() {
                 </h2>
 
                 <div className="grid gap-5 md:grid-cols-2">
-
-                    {/* Manage Members Card */}
                     <button
                         onClick={() => router.push("/members")}
                         className="w-full rounded-xl bg-white p-6 text-left shadow transition hover:shadow-lg hover:ring-2 hover:ring-green-700"
@@ -183,17 +179,11 @@ export default function TreasurerDashboard() {
                         <h3 className="font-bold text-green-800">
                             Manage Members
                         </h3>
-
                         <p className="mt-2 text-sm text-slate-600">
                             View and register cooperative members.
                         </p>
                     </button>
-
-                    {/* Manage Contributions Card */}
-                    <button
-                        onClick={() => router.push("/contributions")}
-                        className="w-full rounded-xl bg-white p-6 text-left shadow transition hover:shadow-lg hover:ring-2 hover:ring-green-700"
-                    >
+                    <section className="rounded-xl bg-white p-6 shadow">
                         <h3 className="font-bold text-green-800">
                             Manage Contributions
                         </h3>
@@ -201,11 +191,9 @@ export default function TreasurerDashboard() {
                         <p className="mt-2 text-sm text-slate-600">
                             View and record member contributions.
                         </p>
-                    </button>
-
+                    </section>
                 </div>
 
-                {/* Monthly Analytics */}
                 <section className="mt-10 rounded-xl bg-white p-6 shadow">
                     <h2 className="text-xl font-bold text-slate-800">
                         Monthly Contribution Analytics
@@ -263,7 +251,6 @@ export default function TreasurerDashboard() {
                         </div>
                     )}
                 </section>
-
             </main>
         </div>
     );

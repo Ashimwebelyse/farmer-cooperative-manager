@@ -59,16 +59,19 @@ export default function ContributionsPage() {
                 Authorization: `Bearer ${token}`,
             };
 
+            const API_URL = "https://farmer-cooperative-manager.onrender.com";
+
             const [membersResponse, contributionsResponse] =
                 await Promise.all([
-                    fetch("http://127.0.0.1:8000/api/members/", {
+                    fetch(`${API_URL}/api/members/`, {
                         headers,
                     }),
                     fetch(
-                        `http://127.0.0.1:8000/api/contributions/?page=${page}`,
+                        `${API_URL}/api/contributions/?page=${page}`,
                         { headers }
                     ),
                 ]);
+
 
             if (!membersResponse.ok || !contributionsResponse.ok) {
                 setError("Could not load data. Please check your login.");
@@ -127,7 +130,7 @@ export default function ContributionsPage() {
             }
 
             const response = await fetch(
-                "http://127.0.0.1:8000/api/contributions/create/",
+                "https://farmer-cooperative-manager.onrender.com/api/analytics/monthly/",
                 {
                     method: "POST",
                     headers: {

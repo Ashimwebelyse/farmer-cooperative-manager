@@ -47,7 +47,7 @@ export default function MembersPage() {
             }
 
             const response = await fetch(
-                `http://127.0.0.1:8000/api/members/?page=${page}`,
+                "https://farmer-cooperative-manager.onrender.com/api/analytics/monthly/",
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
