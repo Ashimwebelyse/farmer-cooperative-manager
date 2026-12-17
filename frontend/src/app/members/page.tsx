@@ -93,7 +93,7 @@ export default function MembersPage() {
             }
 
             const response = await fetch(
-                "http://127.0.0.1:8000/api/members/",
+                "https://farmer-cooperative-manager.onrender.com/api/members/",
                 {
                     method: "POST",
                     headers: {
