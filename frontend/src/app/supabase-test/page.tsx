@@ -1,6 +1,8 @@
 
 import { createClient } from "@/utils/supabase/server";
 
+export const instant = false;
+
 export default async function SupabaseTestPage() {
     const supabase = await createClient();
 
