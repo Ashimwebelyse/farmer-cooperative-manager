@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 
+const API_URL = "https://farmer-cooperative-manager.onrender.com";
+
 type Contribution = {
     id: number;
     member: number;
@@ -38,18 +40,20 @@ export default function MemberDashboard() {
     useEffect(() => {
         async function loadStatement() {
             const supabase = createClient();
-            const { data } = await supabase.auth.getSession();
-
-            if (!data.session) {
-                router.replace("/login");
-                return;
-            }
 
             try {
+                const { data, error } = await supabase.auth.getSession();
+
+                if (error || !data.session) {
+                    router.replace("/login");
+                    return;
+                }
+
                 const token = data.session.access_token;
 
+                // Step 1: Verify the logged-in user's role.
                 const profileResponse = await fetch(
-                    "https://farmer-cooperative-manager.onrender.com/api/analytics/monthly/",
+                    `${API_URL}/api/me/`,
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
@@ -60,7 +64,9 @@ export default function MemberDashboard() {
                 const profile = await profileResponse.json();
 
                 if (!profileResponse.ok) {
-                    setMessage("Could not verify your account.");
+                    setMessage(
+                        profile.detail || "Could not verify your account."
+                    );
                     setLoading(false);
                     return;
                 }
@@ -74,8 +80,9 @@ export default function MemberDashboard() {
                     return;
                 }
 
+                // Step 2: Load this member's personal statement.
                 const response = await fetch(
-                    "https://farmer-cooperative-manager.onrender.com/api/analytics/monthly/",
+                    `${API_URL}/api/member/statement/`,
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
@@ -95,11 +102,12 @@ export default function MemberDashboard() {
                 }
 
                 setStatement(result);
-            } catch {
+            } catch (error) {
+                console.error("Member dashboard error:", error);
                 setMessage("Could not connect to the backend.");
+            } finally {
+                setLoading(false);
             }
-
-            setLoading(false);
         }
 
         loadStatement();
@@ -123,6 +131,7 @@ export default function MemberDashboard() {
         return (
             <div className="min-h-screen bg-slate-100 p-10 text-center">
                 <p className="text-red-600">{message}</p>
+
                 <button
                     onClick={handleLogout}
                     className="mt-5 rounded-lg bg-green-700 px-5 py-2 text-white"
@@ -139,7 +148,10 @@ export default function MemberDashboard() {
 
     const total = Number(statement.yearly_total);
     const target = statement.yearly_target;
-    const progress = statement.progress_percentage;
+    const progress = Math.min(
+        100,
+        Math.max(0, statement.progress_percentage)
+    );
 
     return (
         <div className="min-h-screen bg-slate-100">
@@ -149,6 +161,7 @@ export default function MemberDashboard() {
                         <h1 className="text-2xl font-bold">
                             Member Dashboard
                         </h1>
+
                         <p className="mt-1 text-sm text-green-100">
                             Farmer Cooperative Contribution Manager
                         </p>
@@ -168,9 +181,11 @@ export default function MemberDashboard() {
                     <h2 className="text-xl font-bold text-slate-800">
                         Welcome, {statement.member.name}
                     </h2>
+
                     <p className="mt-2 text-slate-600">
                         Cooperative Member ID: {statement.member.id}
                     </p>
+
                     <p className="mt-1 text-sm font-semibold text-green-700">
                         Account role: Member
                     </p>
@@ -186,6 +201,7 @@ export default function MemberDashboard() {
                             <p className="text-sm text-slate-500">
                                 Total contributed
                             </p>
+
                             <p className="text-2xl font-bold text-green-800">
                                 {total.toLocaleString()} RWF
                             </p>
@@ -195,6 +211,7 @@ export default function MemberDashboard() {
                             <p className="text-sm text-slate-500">
                                 Yearly target
                             </p>
+
                             <p className="text-2xl font-bold text-slate-800">
                                 {target.toLocaleString()} RWF
                             </p>
@@ -209,7 +226,7 @@ export default function MemberDashboard() {
                     </div>
 
                     <p className="mt-2 text-sm font-semibold text-green-800">
-                        {progress}% completed
+                        {statement.progress_percentage}% completed
                     </p>
                 </section>
 
@@ -241,6 +258,7 @@ export default function MemberDashboard() {
                                             <td className="p-3">
                                                 {item.month}
                                             </td>
+
                                             <td className="p-3 font-semibold">
                                                 {Number(item.amount).toLocaleString()} RWF
                                             </td>
