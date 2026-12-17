@@ -28,21 +28,24 @@ export default function TreasurerDashboard() {
     const [analyticsMessage, setAnalyticsMessage] = useState("");
 
     useEffect(() => {
+        let active = true;
+
         async function loadDashboard() {
             const supabase = createClient();
-            const { data } = await supabase.auth.getSession();
-
-            if (!data.session) {
-                router.replace("/login");
-                return;
-            }
-
-            const token = data.session.access_token;
 
             try {
-                // Verify the Treasurer's identity and role
+                const { data, error } = await supabase.auth.getSession();
+
+                if (error || !data.session) {
+                    router.replace("/login");
+                    return;
+                }
+
+                const token = data.session.access_token;
+
+                // Step 1: Verify the logged-in user and role
                 const response = await fetch(
-                    "https://farmer-cooperative-manager.onrender.com/api/analytics/monthly/",
+                    "https://farmer-cooperative-manager.onrender.com/api/me/",
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
@@ -50,13 +53,17 @@ export default function TreasurerDashboard() {
                     }
                 );
 
-                const result = await response.json();
-
                 if (!response.ok) {
-                    setMessage("Could not verify your account.");
-                    setLoading(false);
+                    if (active) {
+                        setMessage("Could not verify your account. Please log in again.");
+                        setLoading(false);
+                    }
                     return;
                 }
+
+                const result: UserProfile = await response.json();
+
+                if (!active) return;
 
                 if (result.role !== "treasurer") {
                     router.replace(
@@ -70,7 +77,7 @@ export default function TreasurerDashboard() {
                 setProfile(result);
                 setLoading(false);
 
-                // Load monthly contribution analytics
+                // Step 2: Load monthly contribution analytics
                 try {
                     const analyticsResponse = await fetch(
                         "https://farmer-cooperative-manager.onrender.com/api/analytics/monthly/",
@@ -82,30 +89,44 @@ export default function TreasurerDashboard() {
                     );
 
                     if (!analyticsResponse.ok) {
-                        setAnalyticsMessage(
-                            "Could not load monthly analytics."
-                        );
+                        if (active) {
+                            setAnalyticsMessage(
+                                "Could not load monthly analytics."
+                            );
+                        }
                     } else {
-                        const analyticsResult =
+                        const analyticsResult: MonthlyTotal[] =
                             await analyticsResponse.json();
 
-                        setMonthlyAnalytics(analyticsResult);
+                        if (active) {
+                            setMonthlyAnalytics(analyticsResult);
+                        }
                     }
                 } catch {
-                    setAnalyticsMessage(
-                        "Could not connect to monthly analytics."
-                    );
+                    if (active) {
+                        setAnalyticsMessage(
+                            "Could not connect to monthly analytics."
+                        );
+                    }
                 }
 
-                setAnalyticsLoading(false);
+                if (active) {
+                    setAnalyticsLoading(false);
+                }
             } catch {
-                setMessage("Could not connect to the backend.");
-                setLoading(false);
-                setAnalyticsLoading(false);
+                if (active) {
+                    setMessage("Could not connect to the backend.");
+                    setLoading(false);
+                    setAnalyticsLoading(false);
+                }
             }
         }
 
         loadDashboard();
+
+        return () => {
+            active = false;
+        };
     }, [router]);
 
     async function handleLogout() {
@@ -126,6 +147,14 @@ export default function TreasurerDashboard() {
         return (
             <div className="p-10 text-center text-red-600">
                 {message}
+                <div className="mt-4">
+                    <button
+                        onClick={() => router.replace("/login")}
+                        className="rounded-lg bg-green-800 px-5 py-2 text-white"
+                    >
+                        Return to Login
+                    </button>
+                </div>
             </div>
         );
     }
@@ -183,6 +212,7 @@ export default function TreasurerDashboard() {
                             View and register cooperative members.
                         </p>
                     </button>
+
                     <section className="rounded-xl bg-white p-6 shadow">
                         <h3 className="font-bold text-green-800">
                             Manage Contributions
@@ -252,6 +282,13 @@ export default function TreasurerDashboard() {
                     )}
                 </section>
             </main>
+
+            <footer className="bg-slate-900 px-6 py-6 text-center text-white">
+                <p className="font-semibold">Ashimwe Belyse</p>
+                <p className="mt-1 text-sm text-slate-300">
+                    Registration Number: 223008915
+                </p>
+            </footer>
         </div>
     );
 }
