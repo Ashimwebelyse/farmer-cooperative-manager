@@ -153,6 +153,7 @@ REST_FRAMEWORK = {
 # CORS settings
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
+    "https://farmer-cooperative-manager.vercel.app",
     "https://farmer-cooperative-manager-4isd.vercel.app",
     "https://farmer-cooperative-manager-gox4.vercel.app",
 ]
